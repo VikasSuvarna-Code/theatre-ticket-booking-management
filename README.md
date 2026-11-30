@@ -295,6 +295,37 @@ The CineBook booking interface will be displayed.
 
 ---
 
+## 📸 Project Screenshots
+
+### CineBook Homepage
+![Homepage](screenshots/01-homepage.png)
+
+### Booking Creation
+![Booking Creation](screenshots/02-booking-creation.png)
+
+### Movie Report
+![Movie Report](screenshots/03-movie-report.png)
+
+### Database Schema
+![Database Schema](screenshots/04-database-schema.png)
+
+### GET All Bookings
+![GET API](screenshots/05-api-get-all-bookings.png)
+
+### Update Booking
+![Update API](screenshots/06-api-update-booking.png)
+
+### Delete Booking
+![Delete API](screenshots/07-api-delete-booking.png)
+
+### Date Report
+![Date Report](screenshots/08-date-report.png)
+
+### Customer Report
+![Customer Report](screenshots/09-customer-report.png)
+
+### Backend Startup
+![Backend Startup](screenshots/10-backend-startup.png)
 ## 👨‍💻 Developer
 
 **Vikas Suvarna**
