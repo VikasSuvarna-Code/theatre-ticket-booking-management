@@ -41,14 +41,77 @@
                                placeholder="Enter movie name" required>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Show Date</label>
-                        <input type="date" id="showDate" class="form-control" required>
-                    </div>
 
                     <div class="col-md-6">
-                        <label class="form-label">Show Time</label>
-                        <input type="time" id="showTime" class="form-control" required>
+                        <label class="form-label">Select Show Date</label>
+
+                        <input type="hidden" id="showDate" required>
+
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <button type="button" class="btn btn-outline-primary date-btn"
+                                    data-date="today">
+                                Today
+                            </button>
+
+                            <button type="button" class="btn btn-outline-primary date-btn"
+                                    data-date="tomorrow">
+                                Tomorrow
+                            </button>
+
+                            <button type="button" class="btn btn-outline-primary date-btn"
+                                    data-date="nextday">
+                                Next Day
+                            </button>
+                        </div>
+
+                        <div class="mt-3">
+                            <label for="customShowDate" class="form-label">
+                                Choose another date
+                            </label>
+                            <input type="date" class="form-control" id="customShowDate">
+                        </div>
+
+                        <small class="text-muted d-block mt-2" id="selectedShowDate">
+                            Please select a show date.
+                        </small>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <label class="form-label">Select Show Time</label>
+
+                        <input type="hidden" id="showTime" required>
+
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <button type="button" class="btn btn-outline-primary showtime-btn"
+                                    data-time="10:00">
+                                10:00 AM
+                            </button>
+
+                            <button type="button" class="btn btn-outline-primary showtime-btn"
+                                    data-time="12:30">
+                                12:30 PM
+                            </button>
+
+                            <button type="button" class="btn btn-outline-primary showtime-btn"
+                                    data-time="15:30">
+                                03:30 PM
+                            </button>
+
+                            <button type="button" class="btn btn-outline-primary showtime-btn"
+                                    data-time="18:30">
+                                06:30 PM
+                            </button>
+
+                            <button type="button" class="btn btn-outline-primary showtime-btn"
+                                    data-time="21:30">
+                                09:30 PM
+                            </button>
+                        </div>
+
+                        <small class="text-muted d-block mt-2" id="selectedShowTime">
+                            Please select a showtime.
+                        </small>
                     </div>
 
                     <div class="col-md-6">

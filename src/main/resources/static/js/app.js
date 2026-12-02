@@ -4,9 +4,159 @@ const API_URL = "/api/v1/theatre-bookings";
 const bookingForm = document.getElementById("bookingForm");
 const bookingTableBody = document.getElementById("bookingTableBody");
 
+// SHOWTIME ELEMENTS
+const showTimeInput = document.getElementById("showTime");
+const showTimeButtons = document.querySelectorAll(".showtime-btn");
+const selectedShowTimeText = document.getElementById("selectedShowTime");
+
+const allowedShowtimes = ["10:00", "12:30", "15:30", "18:30", "21:30"];
+
+// SHOW DATE ELEMENTS
+const showDateInput = document.getElementById("showDate");
+const customShowDateInput = document.getElementById("customShowDate");
+const dateButtons = document.querySelectorAll(".date-btn");
+const selectedShowDateText = document.getElementById("selectedShowDate");
+
 document.addEventListener("DOMContentLoaded", loadBookings);
 
+
+// ==========================================
+// SHOW DATE FUNCTIONS
+// ==========================================
+
+function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function getDateType(date) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const selected = new Date(date + "T00:00:00");
+
+    const difference = Math.round(
+        (selected - today) / 86400000
+    );
+
+    if (difference === 0) return "today";
+    if (difference === 1) return "tomorrow";
+    if (difference === 2) return "nextday";
+
+    return "";
+}
+
+function selectShowDate(date) {
+    const today = formatDate(new Date());
+
+    if (!date || date < today) {
+        showDateInput.value = "";
+        customShowDateInput.value = "";
+
+        dateButtons.forEach(button => {
+            button.classList.remove("btn-primary");
+            button.classList.add("btn-outline-primary");
+        });
+
+        selectedShowDateText.textContent =
+            "Please select a valid show date.";
+
+        return;
+    }
+
+    showDateInput.value = date;
+    customShowDateInput.value = date;
+
+    dateButtons.forEach(button => {
+        const isSelected = button.dataset.date === getDateType(date);
+
+        button.classList.toggle("btn-primary", isSelected);
+        button.classList.toggle("btn-outline-primary", !isSelected);
+    });
+
+    const formattedDate = new Date(date + "T00:00:00")
+        .toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    selectedShowDateText.textContent =
+        `Selected show date: ${formattedDate}`;
+}
+
+// PREVENT PAST DATES IN CALENDAR
+customShowDateInput.min = formatDate(new Date());
+
+// QUICK DATE BUTTON EVENTS
+document.addEventListener("click", function (event) {
+    const button = event.target.closest(".date-btn");
+
+    if (!button) return;
+
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+
+    if (button.dataset.date === "tomorrow") {
+        date.setDate(date.getDate() + 1);
+    } else if (button.dataset.date === "nextday") {
+        date.setDate(date.getDate() + 2);
+    }
+
+    selectShowDate(formatDate(date));
+});
+
+// CUSTOM CALENDAR DATE EVENT
+customShowDateInput.addEventListener("change", function () {
+    selectShowDate(this.value);
+});
+
+
+// ==========================================
+// SHOWTIME FUNCTIONS
+// ==========================================
+
+function selectShowTime(time) {
+    if (!allowedShowtimes.includes(time)) {
+        showTimeInput.value = "";
+        selectedShowTimeText.textContent = "Please select a showtime.";
+        return;
+    }
+
+    showTimeInput.value = time;
+
+    showTimeButtons.forEach(button => {
+        const isSelected = button.dataset.time === time;
+
+        button.classList.toggle("btn-primary", isSelected);
+        button.classList.toggle("btn-outline-primary", !isSelected);
+    });
+
+    const selectedButton = [...showTimeButtons].find(
+        button => button.dataset.time === time
+    );
+
+    selectedShowTimeText.textContent =
+        `Selected showtime: ${selectedButton.textContent.trim()}`;
+}
+
+// SHOWTIME BUTTON EVENTS
+document.addEventListener("click", function (event) {
+    const button = event.target.closest(".showtime-btn");
+
+    if (!button) return;
+
+    selectShowTime(button.dataset.time);
+});
+
+
+// ==========================================
 // CREATE AND UPDATE BOOKING
+// ==========================================
+
 bookingForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
@@ -14,8 +164,8 @@ bookingForm.addEventListener("submit", async function (event) {
 
     const customerName = document.getElementById("customerName").value.trim();
     const movieName = document.getElementById("movieName").value.trim();
-    const showDate = document.getElementById("showDate").value;
-    const showTime = document.getElementById("showTime").value;
+    const showDate = showDateInput.value;
+    const showTime = showTimeInput.value;
     const seats = Number(document.getElementById("seatsBooked").value);
 
     // VALIDATION
@@ -25,7 +175,12 @@ bookingForm.addEventListener("submit", async function (event) {
     }
 
     if (!showDate || !showTime) {
-        alert("Please select both show date and time.");
+        alert("Please select both show date and show time.");
+        return;
+    }
+
+    if (!allowedShowtimes.includes(showTime)) {
+        alert("Please select one of the available showtimes.");
         return;
     }
 
@@ -34,13 +189,8 @@ bookingForm.addEventListener("submit", async function (event) {
         return;
     }
 
-    // Validate date without timezone conversion
-    const today = new Date();
-    const localToday = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0")
-    ].join("-");
+    // VALIDATE DATE WITHOUT TIMEZONE CONVERSION
+    const localToday = formatDate(new Date());
 
     if (showDate < localToday) {
         alert("Show date cannot be in the past.");
@@ -86,12 +236,20 @@ bookingForm.addEventListener("submit", async function (event) {
     }
 });
 
+
+// ==========================================
 // DISPLAY ALL BOOKINGS
+// ==========================================
+
 async function loadBookings() {
     await fetchAndDisplay(API_URL);
 }
 
+
+// ==========================================
 // COMMON FETCH AND DISPLAY FUNCTION
+// ==========================================
+
 async function fetchAndDisplay(url) {
     try {
         const response = await fetch(url);
@@ -135,12 +293,14 @@ async function fetchAndDisplay(url) {
             const editButton = document.createElement("button");
             editButton.textContent = "Edit";
             editButton.className = "btn btn-warning btn-sm action-btn";
+
             editButton.addEventListener("click", () => editBooking(booking));
 
             // DELETE BUTTON
             const deleteButton = document.createElement("button");
             deleteButton.textContent = "Delete";
             deleteButton.className = "btn btn-danger btn-sm action-btn";
+
             deleteButton.addEventListener("click", () =>
                 deleteBooking(booking.bookingId)
             );
@@ -156,36 +316,11 @@ async function fetchAndDisplay(url) {
     }
 }
 
+
+// ==========================================
 // SEARCH BY DATE
-async function filterByDate() {
-    const date = document.getElementById("filterDate").value;
+// ==========================================
 
-    if (!date) {
-        alert("Please select a date.");
-        return;
-    }
-
-    await fetchAndDisplay(
-        `${API_URL}/reports/date?showDate=${encodeURIComponent(date)}`
-    );
-}
-
-// SEARCH BY MOVIE
-async function filterByMovie() {
-    const movie = document.getElementById("filterMovie").value.trim();
-
-    if (!movie) {
-        alert("Please enter a movie name.");
-        return;
-    }
-
-    await fetchAndDisplay(
-        `${API_URL}/reports/movie?movieName=${encodeURIComponent(movie)}`
-    );
-}
-
-
-// SEARCH BY DATE
 async function filterByDate() {
     const date = document.getElementById("filterDate").value;
 
@@ -203,7 +338,11 @@ async function filterByDate() {
     );
 }
 
+
+// ==========================================
 // SEARCH BY MOVIE
+// ==========================================
+
 async function filterByMovie() {
     const movie = document.getElementById("filterMovie").value.trim();
 
@@ -221,7 +360,11 @@ async function filterByMovie() {
     );
 }
 
+
+// ==========================================
 // SEARCH BY CUSTOMER
+// ==========================================
+
 async function filterByCustomer() {
     const customer = document.getElementById("filterCustomer").value.trim();
 
@@ -240,13 +383,22 @@ async function filterByCustomer() {
 }
 
 
+// ==========================================
 // EDIT BOOKING
+// ==========================================
+
 function editBooking(booking) {
     document.getElementById("bookingId").value = booking.bookingId;
     document.getElementById("customerName").value = booking.customerName;
     document.getElementById("movieName").value = booking.movieName;
-    document.getElementById("showDate").value = booking.showDate;
-    document.getElementById("showTime").value = booking.showTime;
+
+    // LOAD EXISTING SHOW DATE
+    selectShowDate(booking.showDate);
+
+    // LOAD EXISTING SHOWTIME
+    const existingTime = booking.showTime.substring(0, 5);
+    selectShowTime(existingTime);
+
     document.getElementById("seatsBooked").value = booking.seatsBooked;
 
     document.getElementById("submitBtn").textContent = "Update Booking";
@@ -257,7 +409,11 @@ function editBooking(booking) {
     });
 }
 
+
+// ==========================================
 // DELETE BOOKING
+// ==========================================
+
 async function deleteBooking(id) {
     if (!confirm("Are you sure you want to delete this booking?")) {
         return;
@@ -281,10 +437,35 @@ async function deleteBooking(id) {
     }
 }
 
+
+// ==========================================
 // RESET FORM
+// ==========================================
+
 function resetForm() {
     bookingForm.reset();
 
     document.getElementById("bookingId").value = "";
     document.getElementById("submitBtn").textContent = "Book Ticket";
+
+    // RESET SHOW DATE
+    showDateInput.value = "";
+    customShowDateInput.value = "";
+
+    dateButtons.forEach(button => {
+        button.classList.remove("btn-primary");
+        button.classList.add("btn-outline-primary");
+    });
+
+    selectedShowDateText.textContent = "Please select a show date.";
+
+    // RESET SHOWTIME
+    showTimeInput.value = "";
+
+    showTimeButtons.forEach(button => {
+        button.classList.remove("btn-primary");
+        button.classList.add("btn-outline-primary");
+    });
+
+    selectedShowTimeText.textContent = "Please select a showtime.";
 }

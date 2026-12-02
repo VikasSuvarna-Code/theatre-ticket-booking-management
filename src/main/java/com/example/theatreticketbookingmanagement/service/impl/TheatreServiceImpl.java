@@ -10,11 +10,20 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class TheatreServiceImpl implements TheatreService {
 
     private static final BigDecimal UNIT_PRICE = BigDecimal.valueOf(150);
+
+    private static final Set<String> ALLOWED_SHOWTIMES = Set.of(
+            "10:00",
+            "12:30",
+            "15:30",
+            "18:30",
+            "21:30"
+    );
 
     private final TheatreRepository theatreRepository;
 
@@ -81,7 +90,8 @@ public class TheatreServiceImpl implements TheatreService {
 
     private void validateBooking(TheatreBooking booking) {
 
-        if (booking.getSeatsBooked() == null || booking.getSeatsBooked() <= 0) {
+        if (booking.getSeatsBooked() == null ||
+                booking.getSeatsBooked() <= 0) {
             throw new IllegalArgumentException(
                     "Seats booked must be greater than zero.");
         }
@@ -97,9 +107,10 @@ public class TheatreServiceImpl implements TheatreService {
         }
 
         if (booking.getShowTime() == null ||
-                !booking.getShowTime().matches("^(?:[01]\\d|2[0-3]):[0-5]\\d$")) {
+                !ALLOWED_SHOWTIMES.contains(booking.getShowTime())) {
             throw new IllegalArgumentException(
-                    "Show time must be in HH:mm format (e.g. 19:30).");
+                    "Invalid showtime. Please select one of the available showtimes: "
+                            + "10:00, 12:30, 15:30, 18:30, 21:30.");
         }
     }
 
