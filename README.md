@@ -6,6 +6,16 @@ The application provides REST APIs for managing theatre ticket bookings, calcula
 
 ---
 
+## 🌐 Live Demo
+
+**Experience the deployed application here:**
+
+🔗 [CineBook – Live Application](https://theatre-ticket-booking-management-production-45bc25ea.up.railway.app/)
+
+**Deployment Platform:** Railway
+
+---
+
 ## 🚀 Features
 
 - Create new theatre ticket bookings.
@@ -14,15 +24,17 @@ The application provides REST APIs for managing theatre ticket bookings, calcula
 - Update existing bookings.
 - Delete bookings with confirmation.
 - Generate booking reports by:
-    - Show date
-    - Movie name
-    - Customer name
+  - Show date
+  - Movie name
+  - Customer name
 - Automatically calculate the total ticket amount.
 - Validate booking details on both frontend and backend.
 - Store booking information in a MySQL database.
 - Responsive user interface using Bootstrap 5.
 
 ---
+
+**Keep the rest of your existing README unchanged.**
 
 ## 🛠️ Technologies Used
 
