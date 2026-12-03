@@ -1,6 +1,6 @@
 # 🎬 Theatre Ticket Booking Management System
 
-A full-stack Theatre Ticket Booking Management System developed using **Java Spring Boot, MySQL, HTML, CSS, Bootstrap 5, and JavaScript**.
+A full-stack **Theatre Ticket Booking Management System** developed using **Java, Spring Boot, MySQL, HTML5, CSS3, Bootstrap 5, and Vanilla JavaScript**.
 
 The application provides REST APIs for managing theatre ticket bookings, calculating ticket prices, and generating booking reports. It also includes a responsive web interface that communicates with the backend using JavaScript Fetch API.
 
@@ -31,10 +31,10 @@ The application provides REST APIs for managing theatre ticket bookings, calcula
 - Validate booking details on both frontend and backend.
 - Store booking information in a MySQL database.
 - Responsive user interface using Bootstrap 5.
+- Dynamic frontend-backend communication using Fetch API.
+- Handle invalid requests with appropriate error responses.
 
 ---
-
-**Keep the rest of your existing README unchanged.**
 
 ## 🛠️ Technologies Used
 
@@ -65,23 +65,35 @@ The application provides REST APIs for managing theatre ticket bookings, calcula
 
 ## 🏗️ Project Architecture
 
-The application follows a four-layer architecture:
+The application follows a **four-layer architecture** to maintain separation of concerns, modularity, and maintainability.
 
 ```text
-Controller Layer
-       |
-       v
-Service Layer
-       |
-       v
-Repository Layer
-       |
-       v
-Entity Layer
-       |
-       v
-MySQL Database
+        Client / Frontend
+                |
+                v
+       Controller Layer
+                |
+                v
+         Service Layer
+                |
+                v
+       Repository Layer
+                |
+                v
+          Entity Layer
+                |
+                v
+          MySQL Database
 ```
+
+### Architecture Components
+
+| Layer | Responsibility |
+|---|---|
+| Controller | Handles HTTP requests and REST API endpoints. |
+| Service | Implements business logic, validation, and ticket price calculation. |
+| Repository | Performs database operations using Spring Data JPA. |
+| Entity | Represents booking data and maps it to the MySQL table. |
 
 ### Project Structure
 
@@ -110,6 +122,18 @@ theatre-ticket-booking-management/
 │           │
 │           └── application.properties
 │
+├── screenshots/
+│   ├── 01-homepage.png
+│   ├── 02-booking-creation.png
+│   ├── 03-movie-report.png
+│   ├── 04-database-schema.png
+│   ├── 05-api-get-all-bookings.png
+│   ├── 06-api-update-booking.png
+│   ├── 07-api-delete-booking.png
+│   ├── 08-date-report.png
+│   ├── 09-customer-report.png
+│   └── 10-backend-startup.png
+│
 ├── .gitignore
 ├── pom.xml
 └── README.md
@@ -123,7 +147,7 @@ theatre-ticket-booking-management/
 
 **Table:** `theatre_bookings`
 
-The application uses MySQL with Spring Data JPA.
+The application uses MySQL for persistent data storage and Spring Data JPA for database operations.
 
 ### Database Setup
 
@@ -133,10 +157,16 @@ Create the database in MySQL:
 CREATE DATABASE theatre_booking_db;
 ```
 
-Select the database and verify the table:
+Select the database:
 
 ```sql
 USE theatre_booking_db;
+```
+
+Verify the generated table:
+
+```sql
+SHOW TABLES;
 
 DESCRIBE theatre_bookings;
 ```
@@ -153,11 +183,13 @@ DESCRIBE theatre_bookings;
 | show_time | VARCHAR(20) | NOT NULL |
 | total_amount | DECIMAL(10,2) | NOT NULL |
 
+The primary key is automatically generated, and booking records are persisted through Spring Data JPA.
+
 ---
 
 ## ⚙️ Application Configuration
 
-Configure your database connection in:
+Configure the database connection in:
 
 `src/main/resources/application.properties`
 
@@ -165,7 +197,7 @@ Configure your database connection in:
 spring.application.name=theatre-ticket-booking
 server.port=8080
 
-spring.datasource.url=jdbc:mysql://localhost:3305/theatre_booking_db
+spring.datasource.url=jdbc:mysql://localhost:3306/theatre_booking_db
 spring.datasource.username=root
 spring.datasource.password=${DB_PASSWORD}
 
@@ -174,7 +206,11 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 ```
 
-**Important:** Set the `DB_PASSWORD` environment variable to your MySQL password in your IDE's Run Configuration. Do not commit database passwords or other secrets to GitHub.
+**Important:**
+
+- Ensure that your MySQL server is running on the configured port.
+- Set the `DB_PASSWORD` environment variable to your MySQL password.
+- Do not commit database passwords or other sensitive credentials to GitHub.
 
 ---
 
@@ -184,13 +220,13 @@ The fixed ticket price is:
 
 **₹150 per seat**
 
-The application automatically calculates the total booking amount using:
+The application automatically calculates the total booking amount using the following formula:
 
 ```text
 Total Amount = Seats Booked × Ticket Price
 ```
 
-Example:
+**Example:**
 
 ```text
 Seats Booked = 3
@@ -200,17 +236,19 @@ Total Amount = 3 × 150
              = ₹450
 ```
 
+The calculation is performed by the backend service layer, ensuring that the total amount is calculated automatically rather than relying on user-provided values.
+
 ---
 
-## 🔗 REST API Endpoints
+## 🔗 REST API Documentation
 
-**Base URL:**
+**Base URL (Local):**
 
 ```text
 http://localhost:8080/api/v1/theatre-bookings
 ```
 
-### Booking Operations
+### 1. Booking CRUD Operations
 
 | HTTP Method | Endpoint | Description |
 |---|---|---|
@@ -220,7 +258,9 @@ http://localhost:8080/api/v1/theatre-bookings
 | PUT | `/api/v1/theatre-bookings/{id}` | Update an existing booking |
 | DELETE | `/api/v1/theatre-bookings/{id}` | Delete a booking |
 
-### Report Operations
+### 2. Booking Report Operations
+
+The application supports three filtered report operations as specified in the project requirements.
 
 | HTTP Method | Endpoint | Description |
 |---|---|---|
@@ -228,7 +268,9 @@ http://localhost:8080/api/v1/theatre-bookings
 | GET | `/api/v1/theatre-bookings/reports/movie?movieName=Avatar` | Generate report by movie name |
 | GET | `/api/v1/theatre-bookings/reports/customer?customerName=Vikas` | Generate report by customer name |
 
-### Sample JSON Request
+### 3. Sample JSON Request
+
+**POST – Create Booking**
 
 ```json
 {
@@ -240,32 +282,53 @@ http://localhost:8080/api/v1/theatre-bookings
 }
 ```
 
-The backend automatically calculates `totalAmount`.
+The backend automatically calculates `totalAmount` based on the number of seats booked and the fixed ticket price.
 
 ---
 
-## ✅ Validation
+## ✅ Validation and Error Handling
 
-The application implements frontend and backend validation.
+The application implements validation on both the frontend and backend to maintain data integrity.
+
+### Frontend Validation
 
 - Customer name is required.
 - Movie name is required.
 - Show date is required and cannot be in the past.
 - Show time must follow the 24-hour format.
 - Number of seats must be greater than zero.
-- Total amount is calculated automatically.
-- Invalid requests are handled with appropriate error responses.
+- Booking details are validated before submitting requests.
+
+### Backend Validation
+
+- Validates required booking fields.
+- Ensures the number of seats is greater than zero.
+- Validates show time format.
+- Calculates the total booking amount automatically.
+- Handles invalid booking requests with appropriate error responses.
+
+### HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 OK | Request completed successfully |
+| 201 Created | New booking created successfully |
+| 400 Bad Request | Invalid booking details |
+| 404 Not Found | Booking not found |
 
 ---
 
-## ▶️ How to Run the Project
+## ▶️ How to Run the Project Locally
 
 ### Prerequisites
+
+Install the following software:
 
 - Java JDK
 - Maven
 - MySQL Server
 - IntelliJ IDEA or another Java IDE
+- Git
 
 ### Step 1: Clone the Repository
 
@@ -277,17 +340,22 @@ git clone https://github.com/VikasSuvarna-Code/theatre-ticket-booking-management
 
 Open the cloned project in IntelliJ IDEA.
 
+Allow Maven to download and configure the required dependencies.
+
 ### Step 3: Configure MySQL
 
-- Start your MySQL server.
-- Create the database `theatre_booking_db`.
-- Configure the `DB_PASSWORD` environment variable in the application Run Configuration.
+1. Start your MySQL server.
+2. Create the database `theatre_booking_db`.
+3. Configure the database credentials in `application.properties`.
+4. Set the `DB_PASSWORD` environment variable in the application Run Configuration.
 
 ### Step 4: Run the Spring Boot Application
 
 Run the main application class:
 
-`TheatreTicketBookingManagementApplication.java`
+```text
+TheatreTicketBookingManagementApplication.java
+```
 
 The backend starts at:
 
@@ -303,65 +371,79 @@ Open the following URL in your browser:
 http://localhost:8080/
 ```
 
-The CineBook booking interface will be displayed.
+The CineBook theatre ticket booking interface will be displayed.
 
 ---
 
 ## 📸 Project Screenshots
 
-### CineBook Homepage
+### 1. CineBook Homepage
+
 ![Homepage](screenshots/01-homepage.png)
 
-### Booking Creation
+### 2. Booking Creation
+
 ![Booking Creation](screenshots/02-booking-creation.png)
 
-### Movie Report
+### 3. Movie Report
+
 ![Movie Report](screenshots/03-movie-report.png)
 
-### Database Schema
+### 4. Database Schema
+
 ![Database Schema](screenshots/04-database-schema.png)
 
-### GET All Bookings
+### 5. GET All Bookings
+
 ![GET API](screenshots/05-api-get-all-bookings.png)
 
-### Update Booking
+### 6. Update Booking
+
 ![Update API](screenshots/06-api-update-booking.png)
 
-### Delete Booking
+### 7. Delete Booking
+
 ![Delete API](screenshots/07-api-delete-booking.png)
 
-### Date Report
+### 8. Date Report
+
 ![Date Report](screenshots/08-date-report.png)
 
-### Customer Report
+### 9. Customer Report
+
 ![Customer Report](screenshots/09-customer-report.png)
 
-### Backend Startup
+### 10. Backend Startup
+
 ![Backend Startup](screenshots/10-backend-startup.png)
+
+---
+
 ## 👨‍💻 Developer
 
 **Vikas Suvarna**
 
 Computer Science and Engineering
 
-GitHub: [VikasSuvarna-Code](https://github.com/VikasSuvarna-Code)
-
-LinkedIn: [Vikas Suvarna](https://linkedin.com/in/vikas-suvarna-20757a328/)
+- GitHub: [VikasSuvarna-Code](https://github.com/VikasSuvarna-Code)
+- LinkedIn: [Vikas Suvarna](https://linkedin.com/in/vikas-suvarna-20757a328/)
 
 ---
 
 ## 📌 Project Information
 
-**Project Name:** Theatre Ticket Booking Management System
-
-**Project Type:** Full-Stack REST API Mini Project
-
-**Backend:** Java Spring Boot
-
-**Database:** MySQL
-
-**Frontend:** HTML, CSS, Bootstrap 5, JavaScript
+| Category | Details |
+|---|---|
+| Project Name | Theatre Ticket Booking Management System |
+| Project Type | Full-Stack REST API Mini Project |
+| Backend | Java Spring Boot |
+| Frontend | HTML5, CSS3, Bootstrap 5, JavaScript |
+| Database | MySQL |
+| ORM | Hibernate / Spring Data JPA |
+| Architecture | Four-Layer Architecture |
+| API Style | RESTful APIs |
+| Deployment | Railway |
 
 ---
 
-⭐ If you find this project useful, feel free to explore the repository.
+⭐ If you find this project useful, feel free to explore the repository and the live application.
