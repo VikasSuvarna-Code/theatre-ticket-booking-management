@@ -422,7 +422,7 @@ The CineBook theatre ticket booking interface will be displayed.
 ## 👨‍💻 Developer
 
 **Vikas Suvarna**
-
+USN : 4AL24CS219
 Computer Science and Engineering
 
 - GitHub: [VikasSuvarna-Code](https://github.com/VikasSuvarna-Code)
