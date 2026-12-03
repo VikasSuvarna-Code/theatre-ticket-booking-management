@@ -1,10 +1,12 @@
 
+/* GENERAL PAGE STYLING */
 body {
     background-color: #f4f6f9;
     font-family: Arial, sans-serif;
     color: #212529;
 }
 
+/* NAVBAR */
 .navbar {
     background: linear-gradient(90deg, #141e30, #243b55) !important;
 }
@@ -14,10 +16,12 @@ body {
     letter-spacing: 0.5px;
 }
 
+/* MAIN CONTAINER */
 .container {
     max-width: 1200px;
 }
 
+/* CARDS */
 .card {
     border: none;
     border-radius: 12px;
@@ -27,6 +31,7 @@ body {
     padding: 30px;
 }
 
+/* FORM INPUTS */
 .form-control {
     padding: 10px;
     border-radius: 7px;
@@ -37,11 +42,13 @@ body {
     box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
 }
 
+/* BUTTONS */
 .btn {
     padding: 9px 20px;
     border-radius: 7px;
 }
 
+/* TABLE */
 .table {
     background-color: white;
     border-radius: 8px;
@@ -59,11 +66,14 @@ body {
     white-space: nowrap;
 }
 
+/* ACTION BUTTONS */
 .action-btn {
     margin: 2px;
 }
 
+/* RESPONSIVE DESIGN */
 @media (max-width: 768px) {
+
     .card-body {
         padding: 18px;
     }
