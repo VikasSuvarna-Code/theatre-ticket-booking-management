@@ -55,6 +55,7 @@ The application provides REST APIs for managing theatre ticket bookings, calcula
 - Fetch API
 
 ### Development Tools
+- Eclipse IDE
 - IntelliJ IDEA
 - MySQL Workbench
 - Postman
