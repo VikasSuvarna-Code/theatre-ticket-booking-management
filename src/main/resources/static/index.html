@@ -1,10 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>CineBook | Theatre Ticket Booking</title>
@@ -15,7 +14,6 @@
     >
 
     <link rel="stylesheet" href="css/style.css">
-
 </head>
 
 <body>
@@ -29,8 +27,8 @@
         </a>
 
         <span class="navbar-text text-white">
-                Theatre Ticket Booking System
-            </span>
+            Theatre Ticket Booking System
+        </span>
 
     </div>
 </nav>
@@ -51,249 +49,256 @@
 
                 <input type="hidden" id="bookingId">
 
+                <div class="row g-3">
 
-                <!-- CUSTOMER NAME -->
-                <div class="mb-3">
+                    <!-- CUSTOMER NAME -->
+                    <div class="col-md-6">
 
-                    <label for="customerName" class="form-label">
-                        Customer Name
-                    </label>
+                        <label for="customerName" class="form-label">
+                            Customer Name
+                        </label>
 
-                    <input
-                            type="text"
-                            id="customerName"
-                            class="form-control"
-                            placeholder="Enter customer name"
-                            maxlength="100"
-                            autocomplete="off"
-                            required
-                    >
-
-                    <small class="text-muted">
-                        Only uppercase and lowercase letters are allowed.
-                    </small>
-
-                </div>
-
-
-                <!-- MOVIE DROPDOWN -->
-                <div class="mb-3">
-
-                    <label for="movieName" class="form-label">
-                        Select Your Movie
-                    </label>
-
-                    <select
-                            id="movieName"
-                            class="form-select"
-                            required
-                    >
-
-                        <option value="">Choose a movie</option>
-
-                        <option value="Kantara">Kantara</option>
-
-                        <option value="Pushpa 2">Pushpa 2</option>
-
-                        <option value="3 Idiots">3 Idiots</option>
-
-                        <option value="KGF 2">KGF 2</option>
-
-                        <option value="12th Fail">12th Fail</option>
-
-                    </select>
-
-                </div>
-
-
-                <!-- SHOW DATE -->
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Select Show Date
-                    </label>
-
-                    <input type="hidden" id="showDate">
-
-                    <div class="d-flex flex-wrap gap-2 mb-2">
-
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary date-btn"
-                                data-date="today"
+                        <input
+                                type="text"
+                                id="customerName"
+                                class="form-control"
+                                placeholder="Enter customer name"
+                                maxlength="100"
+                                autocomplete="off"
+                                required
                         >
-                            Today
-                        </button>
 
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary date-btn"
-                                data-date="tomorrow"
-                        >
-                            Tomorrow
-                        </button>
-
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary date-btn"
-                                data-date="nextday"
-                        >
-                            Next Day
-                        </button>
+                        <small class="text-muted">
+                            Only uppercase and lowercase letters are allowed.
+                        </small>
 
                     </div>
 
-                    <input
-                            type="date"
-                            id="customShowDate"
-                            class="form-control"
-                    >
 
-                    <small
-                            id="selectedShowDate"
-                            class="text-muted"
-                    >
-                        No date selected
-                    </small>
+                    <!-- MOVIE DROPDOWN -->
+                    <div class="col-md-6">
 
-                </div>
+                        <label for="movieName" class="form-label">
+                            Select Your Movie
+                        </label>
 
-
-                <!-- SHOW TIME -->
-                <div class="mb-3">
-
-                    <label class="form-label">
-                        Select Show Time
-                    </label>
-
-                    <input type="hidden" id="showTime">
-
-                    <div class="d-flex flex-wrap gap-2">
-
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary showtime-btn"
-                                data-time="10:00"
+                        <select
+                                id="movieName"
+                                class="form-select"
+                                required
                         >
-                            10:00 AM
-                        </button>
 
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary showtime-btn"
-                                data-time="12:30"
-                        >
-                            12:30 PM
-                        </button>
+                            <option value="">Choose a movie</option>
 
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary showtime-btn"
-                                data-time="15:30"
-                        >
-                            03:30 PM
-                        </button>
+                            <option value="Kantara">Kantara</option>
 
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary showtime-btn"
-                                data-time="18:30"
-                        >
-                            06:30 PM
-                        </button>
+                            <option value="Pushpa 2">Pushpa 2</option>
 
-                        <button
-                                type="button"
-                                class="btn btn-outline-primary showtime-btn"
-                                data-time="21:30"
-                        >
-                            09:30 PM
-                        </button>
+                            <option value="3 Idiots">3 Idiots</option>
+
+                            <option value="KGF 2">KGF 2</option>
+
+                            <option value="12th Fail">12th Fail</option>
+
+                        </select>
 
                     </div>
 
-                    <small
-                            id="selectedShowTime"
-                            class="text-muted"
-                    >
-                        No time selected
-                    </small>
 
-                </div>
+                    <!-- SHOW DATE -->
+                    <div class="col-md-6">
 
+                        <label class="form-label">
+                            Select Show Date
+                        </label>
 
-                <!-- TICKET PRICE DROPDOWN -->
-                <div class="mb-3">
+                        <input type="hidden" id="showDate">
 
-                    <label for="ticketPrice" class="form-label">
-                        Select Ticket Price
-                    </label>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
 
-                    <select
-                            id="ticketPrice"
-                            class="form-select"
-                            required
-                    >
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary date-btn"
+                                    data-date="today"
+                            >
+                                Today
+                            </button>
 
-                        <option value="">
-                            Choose Ticket Price
-                        </option>
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary date-btn"
+                                    data-date="tomorrow"
+                            >
+                                Tomorrow
+                            </button>
 
-                        <option value="250">
-                            First Class - ₹250
-                        </option>
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary date-btn"
+                                    data-date="nextday"
+                            >
+                                Next Day
+                            </button>
 
-                        <option value="180">
-                            Second Class - ₹180
-                        </option>
+                        </div>
 
-                        <option value="120">
-                            Third Class - ₹120
-                        </option>
+                        <input
+                                type="date"
+                                id="customShowDate"
+                                class="form-control"
+                        >
 
-                    </select>
+                        <small
+                                id="selectedShowDate"
+                                class="text-muted"
+                        >
+                            No date selected
+                        </small>
 
-                </div>
-
-
-                <!-- SEATS -->
-                <div class="mb-3">
-
-                    <label for="seatsBooked" class="form-label">
-                        Number of Seats
-                    </label>
-
-                    <input
-                            type="number"
-                            id="seatsBooked"
-                            class="form-control"
-                            min="1"
-                            step="1"
-                            placeholder="Enter number of seats"
-                            required
-                    >
-
-                </div>
+                    </div>
 
 
-                <!-- FORM BUTTONS -->
-                <div class="d-flex gap-2">
+                    <!-- SHOW TIME -->
+                    <div class="col-md-6">
 
-                    <button
-                            type="submit"
-                            id="submitButton"
-                            class="btn btn-primary"
-                    >
-                        Book Ticket
-                    </button>
+                        <label class="form-label">
+                            Select Show Time
+                        </label>
 
-                    <button
-                            type="button"
-                            id="clearButton"
-                            class="btn btn-secondary"
-                    >
-                        Clear
-                    </button>
+                        <input type="hidden" id="showTime">
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary showtime-btn"
+                                    data-time="10:00"
+                            >
+                                10:00 AM
+                            </button>
+
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary showtime-btn"
+                                    data-time="12:30"
+                            >
+                                12:30 PM
+                            </button>
+
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary showtime-btn"
+                                    data-time="15:30"
+                            >
+                                03:30 PM
+                            </button>
+
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary showtime-btn"
+                                    data-time="18:30"
+                            >
+                                06:30 PM
+                            </button>
+
+                            <button
+                                    type="button"
+                                    class="btn btn-outline-primary showtime-btn"
+                                    data-time="21:30"
+                            >
+                                09:30 PM
+                            </button>
+
+                        </div>
+
+                        <small
+                                id="selectedShowTime"
+                                class="text-muted"
+                        >
+                            No time selected
+                        </small>
+
+                    </div>
+
+
+                    <!-- TICKET PRICE DROPDOWN -->
+                    <div class="col-md-6">
+
+                        <label for="ticketPrice" class="form-label">
+                            Select Ticket Price
+                        </label>
+
+                        <select
+                                id="ticketPrice"
+                                class="form-select"
+                                required
+                        >
+
+                            <option value="">
+                                Choose Ticket Price
+                            </option>
+
+                            <option value="250">
+                                First Class - ₹250
+                            </option>
+
+                            <option value="180">
+                                Second Class - ₹180
+                            </option>
+
+                            <option value="120">
+                                Third Class - ₹120
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- SEATS -->
+                    <div class="col-md-6">
+
+                        <label for="seatsBooked" class="form-label">
+                            Number of Seats
+                        </label>
+
+                        <input
+                                type="number"
+                                id="seatsBooked"
+                                class="form-control"
+                                min="1"
+                                step="1"
+                                placeholder="Enter number of seats"
+                                required
+                        >
+
+                    </div>
+
+
+                    <!-- FORM BUTTONS -->
+                    <div class="col-12">
+
+                        <div class="d-flex gap-2">
+
+                            <button
+                                    type="submit"
+                                    id="submitButton"
+                                    class="btn btn-primary"
+                            >
+                                Book Ticket
+                            </button>
+
+                            <button
+                                    type="button"
+                                    id="clearButton"
+                                    class="btn btn-secondary"
+                            >
+                                Clear
+                            </button>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -315,6 +320,7 @@
 
             <div class="row g-3">
 
+                <!-- FILTER BY DATE -->
                 <div class="col-md-4">
 
                     <label for="filterDate" class="form-label">
@@ -338,6 +344,7 @@
                 </div>
 
 
+                <!-- FILTER BY MOVIE -->
                 <div class="col-md-4">
 
                     <label for="filterMovie" class="form-label">
@@ -348,12 +355,19 @@
                             id="filterMovie"
                             class="form-select mb-2"
                     >
+
                         <option value="">Select a Movie</option>
+
                         <option value="Kantara">Kantara</option>
+
                         <option value="Pushpa 2">Pushpa 2</option>
+
                         <option value="3 Idiots">3 Idiots</option>
+
                         <option value="KGF 2">KGF 2</option>
+
                         <option value="12th Fail">12th Fail</option>
+
                     </select>
 
                     <button
@@ -367,6 +381,7 @@
                 </div>
 
 
+                <!-- FILTER BY CUSTOMER -->
                 <div class="col-md-4">
 
                     <label for="filterCustomer" class="form-label">
@@ -408,7 +423,7 @@
     <!-- BOOKING TABLE -->
     <div class="card shadow-sm">
 
-        <div class="card-header bg-dark text-white">
+        <div class="card-header bg-primary text-white">
             <h5 class="mb-0">All Bookings</h5>
         </div>
 
