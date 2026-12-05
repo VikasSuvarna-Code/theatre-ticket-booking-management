@@ -1,4 +1,3 @@
-
 // ==================================================
 // API CONFIGURATION
 // ==================================================
@@ -12,11 +11,42 @@ const API_URL = "/api/v1/theatre-bookings";
 
 const customerNameInput = document.getElementById("customerName");
 
-const customerNamePattern = /^[A-Za-z][A-Za-z '-]*$/;
+const customerNamePattern = /^[A-Za-z]+$/;
 
-// Allow only letters, spaces, apostrophes and hyphens.
+// Block invalid characters while typing.
+customerNameInput.addEventListener("keydown", function (event) {
+
+    const allowedControlKeys = [
+        "Backspace",
+        "Delete",
+        "Tab",
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End",
+        "Enter"
+    ];
+
+    if (
+        allowedControlKeys.includes(event.key) ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+    ) {
+        return;
+    }
+
+    if (!/^[A-Za-z]$/.test(event.key)) {
+        event.preventDefault();
+    }
+
+});
+
+// Remove invalid characters from pasted or inserted content.
 customerNameInput.addEventListener("input", function () {
-    this.value = this.value.replace(/[^A-Za-z '-]/g, "");
+
+    this.value = this.value.replace(/[^A-Za-z]/g, "");
+
 });
 
 
@@ -25,8 +55,6 @@ customerNameInput.addEventListener("input", function () {
 // ==================================================
 
 const movieNameInput = document.getElementById("movieName");
-const movieButtons = document.querySelectorAll(".movie-btn");
-const selectedMovieText = document.getElementById("selectedMovie");
 
 const availableMovies = [
     "Kantara",
@@ -36,34 +64,14 @@ const availableMovies = [
     "12th Fail"
 ];
 
-// Select a movie and update button styles.
-function selectMovie(movieName) {
 
-    movieNameInput.value = movieName;
+// ==================================================
+// TICKET PRICE
+// ==================================================
 
-    movieButtons.forEach(button => {
+const ticketPriceInput = document.getElementById("ticketPrice");
 
-        const isSelected = button.dataset.movie === movieName;
-
-        button.classList.toggle("btn-primary", isSelected);
-        button.classList.toggle("btn-outline-primary", !isSelected);
-        button.classList.toggle("active", isSelected);
-
-    });
-
-    selectedMovieText.textContent = movieName
-        ? "Selected Movie: " + movieName
-        : "No movie selected";
-}
-
-// Handle movie button clicks.
-movieButtons.forEach(button => {
-
-    button.addEventListener("click", () => {
-        selectMovie(button.dataset.movie);
-    });
-
-});
+const allowedTicketPrices = [250, 180, 120];
 
 
 // ==================================================
@@ -75,7 +83,7 @@ const customShowDateInput = document.getElementById("customShowDate");
 const selectedShowDateText = document.getElementById("selectedShowDate");
 const dateButtons = document.querySelectorAll(".date-btn");
 
-// Get the local date in YYYY-MM-DD format.
+// Get local date in YYYY-MM-DD format.
 function getLocalDateString(date) {
 
     const year = date.getFullYear();
@@ -83,6 +91,7 @@ function getLocalDateString(date) {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
+
 }
 
 // Format date as DD-MM-YYYY.
@@ -91,9 +100,10 @@ function formatDate(dateString) {
     const [year, month, day] = dateString.split("-");
 
     return `${day}-${month}-${year}`;
+
 }
 
-// Identify whether the date is today, tomorrow or another day.
+// Identify Today, Tomorrow and Next Day.
 function getDateType(dateString) {
 
     const selectedDate = new Date(dateString + "T00:00:00");
@@ -120,9 +130,10 @@ function getDateType(dateString) {
     }
 
     return formatDate(dateString);
+
 }
 
-// Select a show date.
+// Select show date.
 function selectShowDate(dateString) {
 
     const today = getLocalDateString(new Date());
@@ -132,8 +143,10 @@ function selectShowDate(dateString) {
     }
 
     if (dateString < today) {
+
         alert("Past dates cannot be selected.");
         return;
+
     }
 
     showDateInput.value = dateString;
@@ -154,13 +167,13 @@ function selectShowDate(dateString) {
 
 }
 
-// Set the minimum selectable date.
+// Set minimum selectable date.
 customShowDateInput.min = getLocalDateString(new Date());
 
-// Handle quick date button clicks.
+// Handle quick date selection.
 dateButtons.forEach(button => {
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", function () {
 
         const today = new Date();
 
@@ -184,7 +197,7 @@ dateButtons.forEach(button => {
 
 });
 
-// Handle custom calendar date selection.
+// Handle calendar date selection.
 customShowDateInput.addEventListener("change", function () {
 
     selectShowDate(this.value);
@@ -216,7 +229,7 @@ const showtimeLabels = {
     "21:30": "09:30 PM"
 };
 
-// Select a showtime.
+// Select showtime.
 function selectShowTime(time) {
 
     if (!allowedShowtimes.includes(time)) {
@@ -243,8 +256,10 @@ function selectShowTime(time) {
 // Handle showtime button clicks.
 showtimeButtons.forEach(button => {
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", function () {
+
         selectShowTime(button.dataset.time);
+
     });
 
 });
@@ -265,7 +280,7 @@ const clearButton = document.getElementById("clearButton");
 // API ERROR HANDLING
 // ==================================================
 
-// Read error messages returned by the backend.
+// Read error message from backend.
 async function getErrorMessage(response) {
 
     try {
@@ -277,9 +292,7 @@ async function getErrorMessage(response) {
         }
 
         if (errorData.errors) {
-
             return Object.values(errorData.errors).join("\n");
-
         }
 
         return "Something went wrong. Please try again.";
@@ -294,40 +307,10 @@ async function getErrorMessage(response) {
 
 
 // ==================================================
-// LOAD ALL BOOKINGS
-// ==================================================
-
-const bookingTableBody = document.getElementById("bookingTableBody");
-
-// Fetch all bookings from the backend.
-async function loadBookings() {
-
-    try {
-
-        const response = await fetch(API_URL);
-
-        if (!response.ok) {
-            throw new Error(await getErrorMessage(response));
-        }
-
-        const bookings = await response.json();
-
-        displayBookings(bookings);
-
-    } catch (error) {
-
-        alert("Unable to load bookings: " + error.message);
-
-    }
-
-}
-
-
-// ==================================================
 // HTML SECURITY
 // ==================================================
 
-// Escape special HTML characters before displaying data.
+// Escape special HTML characters.
 function escapeHTML(value) {
 
     return String(value ?? "").replace(/[&<>"']/g, character => {
@@ -348,10 +331,12 @@ function escapeHTML(value) {
 
 
 // ==================================================
-// DISPLAY BOOKINGS
+// BOOKING TABLE
 // ==================================================
 
-// Display booking records in the table.
+const bookingTableBody = document.getElementById("bookingTableBody");
+
+// Display bookings in the table.
 function displayBookings(bookings) {
 
     bookingTableBody.innerHTML = "";
@@ -367,6 +352,7 @@ function displayBookings(bookings) {
         `;
 
         return;
+
     }
 
     bookings.forEach(booking => {
@@ -375,22 +361,35 @@ function displayBookings(bookings) {
 
         row.innerHTML = `
             <td>${escapeHTML(booking.bookingId)}</td>
+
             <td>${escapeHTML(booking.customerName)}</td>
+
             <td>${escapeHTML(booking.movieName)}</td>
+
             <td>${escapeHTML(formatDate(booking.showDate))}</td>
+
             <td>${escapeHTML(showtimeLabels[booking.showTime] || booking.showTime)}</td>
+
+            <td>₹${escapeHTML(booking.ticketPrice)}</td>
+
             <td>${escapeHTML(booking.seatsBooked)}</td>
+
             <td>₹${escapeHTML(booking.totalAmount)}</td>
+
             <td>
-                <button class="btn btn-warning btn-sm action-btn"
+                <button
+                    class="btn btn-warning btn-sm"
                     data-action="edit"
-                    data-id="${escapeHTML(booking.bookingId)}">
+                    data-id="${escapeHTML(booking.bookingId)}"
+                >
                     Edit
                 </button>
 
-                <button class="btn btn-danger btn-sm action-btn"
+                <button
+                    class="btn btn-danger btn-sm"
                     data-action="delete"
-                    data-id="${escapeHTML(booking.bookingId)}">
+                    data-id="${escapeHTML(booking.bookingId)}"
+                >
                     Delete
                 </button>
             </td>
@@ -399,6 +398,36 @@ function displayBookings(bookings) {
         bookingTableBody.appendChild(row);
 
     });
+
+}
+
+
+// ==================================================
+// LOAD ALL BOOKINGS
+// ==================================================
+
+// Fetch all bookings from backend.
+async function loadBookings() {
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+
+            throw new Error(await getErrorMessage(response));
+
+        }
+
+        const bookings = await response.json();
+
+        displayBookings(bookings);
+
+    } catch (error) {
+
+        alert("Unable to load bookings: " + error.message);
+
+    }
 
 }
 
@@ -413,28 +442,39 @@ bookingForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const bookingId = bookingIdInput.value;
+
     const customerName = customerNameInput.value.trim();
+
     const movieName = movieNameInput.value;
+
     const showDate = showDateInput.value;
+
     const showTime = showTimeInput.value;
+
+    const ticketPrice = Number(ticketPriceInput.value);
+
     const seatsBooked = Number(seatsBookedInput.value);
+
 
     // Validate customer name.
     if (!customerNamePattern.test(customerName)) {
 
-        alert("Please enter a valid customer name.");
+        alert("Customer name must contain letters only.");
         customerNameInput.focus();
         return;
 
     }
 
-    // Validate selected movie.
+
+    // Validate movie.
     if (!availableMovies.includes(movieName)) {
 
         alert("Please select an available movie.");
+        movieNameInput.focus();
         return;
 
     }
+
 
     // Validate show date.
     const today = getLocalDateString(new Date());
@@ -446,6 +486,7 @@ bookingForm.addEventListener("submit", async function (event) {
 
     }
 
+
     // Validate showtime.
     if (!allowedShowtimes.includes(showTime)) {
 
@@ -453,6 +494,17 @@ bookingForm.addEventListener("submit", async function (event) {
         return;
 
     }
+
+
+    // Validate ticket price.
+    if (!allowedTicketPrices.includes(ticketPrice)) {
+
+        alert("Please select a valid ticket price.");
+        ticketPriceInput.focus();
+        return;
+
+    }
+
 
     // Validate seats.
     if (!Number.isInteger(seatsBooked) || seatsBooked <= 0) {
@@ -463,14 +515,24 @@ bookingForm.addEventListener("submit", async function (event) {
 
     }
 
+
     // Create booking object.
     const booking = {
+
         customerName: customerName,
+
         movieName: movieName,
+
         showDate: showDate,
+
         showTime: showTime,
+
+        ticketPrice: ticketPrice,
+
         seatsBooked: seatsBooked
+
     };
+
 
     try {
 
@@ -508,11 +570,13 @@ bookingForm.addEventListener("submit", async function (event) {
 
         }
 
+
         if (!response.ok) {
 
             throw new Error(await getErrorMessage(response));
 
         }
+
 
         alert(
             bookingId
@@ -520,9 +584,10 @@ bookingForm.addEventListener("submit", async function (event) {
                 : "Ticket booked successfully!"
         );
 
+
         resetForm();
 
-        loadBookings();
+        await loadBookings();
 
     } catch (error) {
 
@@ -537,7 +602,7 @@ bookingForm.addEventListener("submit", async function (event) {
 // EDIT BOOKING
 // ==================================================
 
-// Fetch a booking and load its details into the form.
+// Fetch booking details and fill the form.
 async function editBooking(id) {
 
     try {
@@ -552,11 +617,14 @@ async function editBooking(id) {
 
         const booking = await response.json();
 
+
         bookingIdInput.value = booking.bookingId;
 
         customerNameInput.value = booking.customerName;
 
-        selectMovie(booking.movieName);
+        movieNameInput.value = booking.movieName;
+
+        ticketPriceInput.value = String(booking.ticketPrice);
 
         seatsBookedInput.value = booking.seatsBooked;
 
@@ -564,10 +632,13 @@ async function editBooking(id) {
 
         selectShowTime(booking.showTime);
 
+
         submitButton.textContent = "Update Booking";
 
         submitButton.classList.remove("btn-primary");
+
         submitButton.classList.add("btn-success");
+
 
         window.scrollTo({
             top: 0,
@@ -587,7 +658,7 @@ async function editBooking(id) {
 // DELETE BOOKING
 // ==================================================
 
-// Delete a booking using its ID.
+// Delete booking by ID.
 async function deleteBooking(id) {
 
     const confirmation = confirm(
@@ -614,7 +685,7 @@ async function deleteBooking(id) {
 
         alert("Booking deleted successfully!");
 
-        loadBookings();
+        await loadBookings();
 
     } catch (error) {
 
@@ -629,7 +700,7 @@ async function deleteBooking(id) {
 // BOOKING TABLE EVENT HANDLING
 // ==================================================
 
-// Handle Edit and Delete button clicks using event delegation.
+// Handle Edit and Delete button clicks.
 bookingTableBody.addEventListener("click", function (event) {
 
     const button = event.target.closest("button");
@@ -639,6 +710,7 @@ bookingTableBody.addEventListener("click", function (event) {
     }
 
     const id = button.dataset.id;
+
     const action = button.dataset.action;
 
     if (action === "edit") {
@@ -661,7 +733,7 @@ bookingTableBody.addEventListener("click", function (event) {
 const filterDateInput = document.getElementById("filterDate");
 const filterDateButton = document.getElementById("filterDateButton");
 
-// Fetch bookings for the selected date.
+// Fetch bookings by date.
 async function filterByDate() {
 
     const showDate = filterDateInput.value;
@@ -697,7 +769,7 @@ async function filterByDate() {
 
 }
 
-// Handle date filter button click.
+// Handle date filter button.
 filterDateButton.addEventListener("click", filterByDate);
 
 
@@ -710,14 +782,14 @@ const filterMovieButton = document.getElementById("filterMovieButton");
 
 const movieNamePattern = /^[A-Za-z0-9][A-Za-z0-9 ]*$/;
 
-// Allow only letters, numbers and spaces in movie filter.
+// Sanitize movie filter input.
 filterMovieInput.addEventListener("input", function () {
 
     this.value = this.value.replace(/[^A-Za-z0-9 ]/g, "");
 
 });
 
-// Fetch bookings for the entered movie name.
+// Fetch bookings by movie.
 async function filterByMovie() {
 
     const movieName = filterMovieInput.value.trim();
@@ -760,7 +832,7 @@ async function filterByMovie() {
 
 }
 
-// Handle movie filter button click.
+// Handle movie filter button.
 filterMovieButton.addEventListener("click", filterByMovie);
 
 
@@ -771,14 +843,43 @@ filterMovieButton.addEventListener("click", filterByMovie);
 const filterCustomerInput = document.getElementById("filterCustomer");
 const filterCustomerButton = document.getElementById("filterCustomerButton");
 
-// Allow only valid customer name characters.
-filterCustomerInput.addEventListener("input", function () {
+// Block invalid customer filter characters.
+filterCustomerInput.addEventListener("keydown", function (event) {
 
-    this.value = this.value.replace(/[^A-Za-z '-]/g, "");
+    const allowedControlKeys = [
+        "Backspace",
+        "Delete",
+        "Tab",
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End",
+        "Enter"
+    ];
+
+    if (
+        allowedControlKeys.includes(event.key) ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+    ) {
+        return;
+    }
+
+    if (!/^[A-Za-z]$/.test(event.key)) {
+        event.preventDefault();
+    }
 
 });
 
-// Fetch bookings for the entered customer name.
+// Remove invalid pasted characters.
+filterCustomerInput.addEventListener("input", function () {
+
+    this.value = this.value.replace(/[^A-Za-z]/g, "");
+
+});
+
+// Fetch bookings by customer.
 async function filterByCustomer() {
 
     const customerName = filterCustomerInput.value.trim();
@@ -821,7 +922,7 @@ async function filterByCustomer() {
 
 }
 
-// Handle customer filter button click.
+// Handle customer filter button.
 filterCustomerButton.addEventListener("click", filterByCustomer);
 
 
@@ -829,18 +930,17 @@ filterCustomerButton.addEventListener("click", filterByCustomer);
 // RESET BOOKING FORM
 // ==================================================
 
-// Reset all form fields and selected buttons.
+// Reset booking form and selected buttons.
 function resetForm() {
 
     bookingForm.reset();
 
     bookingIdInput.value = "";
 
-    // Clear movie selection.
-    selectMovie("");
 
-    // Clear date selection.
+    // Reset show date.
     showDateInput.value = "";
+
     customShowDateInput.value = "";
 
     selectedShowDateText.textContent = "No date selected";
@@ -848,11 +948,13 @@ function resetForm() {
     dateButtons.forEach(button => {
 
         button.classList.remove("btn-primary", "active");
+
         button.classList.add("btn-outline-primary");
 
     });
 
-    // Clear showtime selection.
+
+    // Reset showtime.
     showTimeInput.value = "";
 
     selectedShowTimeText.textContent = "No time selected";
@@ -860,19 +962,22 @@ function resetForm() {
     showtimeButtons.forEach(button => {
 
         button.classList.remove("btn-primary", "active");
+
         button.classList.add("btn-outline-primary");
 
     });
 
-    // Restore submit button.
+
+    // Reset submit button.
     submitButton.textContent = "Book Ticket";
 
     submitButton.classList.remove("btn-success");
+
     submitButton.classList.add("btn-primary");
 
 }
 
-// Handle clear button click.
+// Handle clear button.
 clearButton.addEventListener("click", resetForm);
 
 
@@ -880,13 +985,15 @@ clearButton.addEventListener("click", resetForm);
 // SHOW ALL BOOKINGS
 // ==================================================
 
+// Clear filters and reload all bookings.
 const showAllButton = document.getElementById("showAllButton");
 
-// Clear report filters and display all bookings.
 showAllButton.addEventListener("click", function () {
 
     filterDateInput.value = "";
+
     filterMovieInput.value = "";
+
     filterCustomerInput.value = "";
 
     loadBookings();
@@ -898,5 +1005,5 @@ showAllButton.addEventListener("click", function () {
 // INITIALIZE APPLICATION
 // ==================================================
 
-// Load all bookings when the page opens.
+// Load bookings when application starts.
 loadBookings();
